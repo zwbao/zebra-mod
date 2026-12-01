@@ -106,7 +106,7 @@ def test_ledger_written_for_evidence_commands(case_dir):
 
 
 # ===================================================================
-# Regression tests for the defects found in review (docs/ROADMAP.md).
+# Regression tests for the defects found in review.
 # Each is named after its backlog id.
 # ===================================================================
 

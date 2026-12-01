@@ -484,7 +484,7 @@ def test_genes_path_and_no_tsv_outside_a_case(fake_ensembl, tmp_path):
 
 
 # ===================================================================
-# Regression tests for the defects found in review (docs/ROADMAP.md).
+# Regression tests for the defects found in review.
 # Each is named after its backlog id.
 # ===================================================================
 

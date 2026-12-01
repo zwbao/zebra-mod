@@ -1,30 +1,5 @@
 # Changelog
 
-## Unreleased — 2026-11-01 (benchmark)
-
-`tools/bench/agent/decomposition.py`: on the 280-case batch, where the agent's answers come from — the local ranker alone, the model alone (no-plugin arm) or neither — with identifier provenance, process measures and how representative the batch is of each dataset (`tools/bench/results/agent/decomposition.json`, `docs/BENCHMARK.md`).
-
-Plugin ablation with DeepSeek-V4.1-Flash (`run.py --provider deepseek`) on the same 280 cases: 62.9% Recall@1 with zebra-mod vs 38.9% without (67 no-plugin cases never produced an answer after five attempts; on the 213 answered by both, 66.2% vs 51.2%, P = 2.1e-5). The DeepRare-prompt judge now refuses to cache usage-limit replies as misses; the final-answer parser accepts bare and unfenced JSON.
-
-## Unreleased — 2026-10-30 (benchmark)
-
-Plugin ablation: Opus 5.5 without zebra-mod (no tools, no MCP servers) on the same 280 cases scores 51.1% Recall@1 against 65.7% with it (50 vs 9 discordant, exact McNemar P = 5.3e-8); MiniMax-M3.1-Flash with the mod scores 57.9%. `run.py --no-plugin`; results in `tools/bench/results/agent/`, `docs/BENCHMARK.md` and both READMEs.
-
-## Unreleased — 2026-10-29 (documentation)
-
-README (English and Chinese): "How well it works" now opens with the comparison against DeepRare and RDguru on 1,348 public cases (Recall@5 78.4% vs 78.9%; Recall@1 61.2% vs 65.6/67.9%; RDguru set 50.0–57.5% vs 41.6%; MiniMax-M3.1-Flash swap), measured on 0.3.6; Citation notes the medRxiv preprint.
-
-## Unreleased — 2026-10-26 (benchmark only; the plugin is unchanged)
-
-**End to end against published systems.** `tools/bench/agent/`: build HPO-only cases from RareBench, the RDguru
-test set, MyGene2 and the phenopacket sample (`prepare.py`); run each through headless Claude Code with this
-checkout's plugin, no case open, zebra tools only (`run.py`, `supervise.sh` resumes across usage-limit windows,
-`--provider minimax` for a MiniMax arm); score by id, by MONDO descendant, by an LLM judge and by DeepRare's own
-judge prompt (`score.py`); compare the tools' lists with the final answer (`tool_vs_final.py`). Opus 5.5 on 1,348
-cases: MME 82.5, HMS 53.4, LIRICAL 58.6, RAMEDIS 44.4, MyGene2 67.1 R@1 (DeepRare 77.5 / 57.0 / 56.0 / 73.2 / 75.9);
-RDguru set 57.5 vs 41.6. Same harness on MiniMax-M3.1-Flash (280 cases): R@1 57.9% vs 65.7% for Opus 5.5, at about 6× the turns. Error analysis of the 632 misses (`errors.py`, failure modes per case) in `docs/BENCHMARK.md`. Measured on 0.3.6; 0.3.7's differential doctrine (rankings as a weak input) is not re-measured. Published baselines with sources in `tools/bench/results/agent/BASELINES.md`; reading and
-caveats in `docs/BENCHMARK.md`.
-
 ## 0.3.9 — 2026-10-24
 
 **Reports that look like documents.** Exported PDFs had tables running off the page (five-column trial tables lost their last column), raw URLs that would not wrap, large blank gaps and no page numbers.
@@ -55,14 +30,12 @@ caveats in `docs/BENCHMARK.md`.
 - Case: a missing role loads as `unspecified`, `role_confirmed` (cases from 0.3.3 and earlier start unconfirmed; the doctrine asks); one batch may cite tests and relatives it records; `support_reasons` ledger ids validated, `e3` read as E3; removing a finding removes its citations with a note; `case init` language from the locale; `/zebra new` passes the session's language.
 - Privacy gate: a two-character Chinese name inside a longer word (张力 in 肌张力) asks instead of denying; standalone, next to a name word or with another identifier it is still denied. An unreadable case file still closes zebra's own tools and anything touching the case, and asks for other calls.
 - Tools: `phenotype_rank` described as a weak input; `trials_search` reminds to read `filtered` and other statuses before "no trials"; `case_update` description shorter; `literature_search` no longer deferred, `acmg` and `cnv_interpret` deferred.
-- Evals: all cases allow WebSearch/WebFetch so the without-mod arm is not crippled; the clinician no-dosing grader and the "candidates only from phenotype_rank" rubric item removed. New held-out set (`evals/heldout-*`, `evals/HELDOUT.md`): six cases written without access to the mod's instructions (undiagnosed lay Chinese, undiagnosed English clinician, VUS with segregation, an emergency inside long records, a non-neuromuscular diagnosed case, a somatic tumour report), 8 runs, grader hashes and a pre-registered non-inferiority rule. FSHD/DM1 kept as regression cases; BENCHMARK says what their ablations do and do not show.
 - Tests: live-network tests skip unless `ZEBRA_NETWORK_TESTS=1` (the full suite no longer hangs): 1467 passed, 145 skipped; hooks 111 passed.
 
 ## 0.3.6 — 2026-10-11
 
 **Targets from the documented tier; rubrics that judge substance.**
 - `zebra-care`: a guideline target is taken from the tier the records document, not the strictest one (with the default tier when deciding facts are unknown, and what would move the patient); a recommendation class (IIa, Class I) only with its source, otherwise "consider"; closing offers in words, never `/zebra` commands.
-- Evals: both diagnosed rubrics rewritten from an itemised re-grade of 0.3.5 — the judge writes a verdict and a quote per item before its verdict; diagnosis wording, D4Z4 units, urate tiers, NIV thresholds, DM1 conduction criteria (QRS ≥120 ms; PR 236 is first-degree block below 240), anaesthesia and GGT spelled out; a new FSHD item and regex grader for the AFP germ-cell work-up; 4 runs per arm.
 - Ablation (Opus 5.5, judge Sonnet 5.5, 4 runs per arm, $11.70): FSHD 0.83 with the mod vs 0.61 without (pass 2/4 vs 0/4; the AFP work-up 4/4 vs 2/4); DM1 0.70 vs 0.55 (pass 2/4 vs 1/4). With the mod every run called `repeat_size` and loaded `zebra-care`; no run leaked internal names. The mod's runs cost about 2.7× and take about 1.7× as long.
 
 ## 0.3.5 — 2026-10-11
@@ -71,7 +44,6 @@ caveats in `docs/BENCHMARK.md`.
 - New tool `repeat_size` (`zebra repeat d4z4 | dmpk`): D4Z4 units from a 4q35 fragment size by digest (EcoRI (size − 6.8)/3.3, per the NCT04369209 protocol; EcoRI/BlnI and EcoRI/HindIII offsets), with the sizing-error range, the FSHD1 band and its meaning; DMPK CTG classes for DM1. Offline, with sources.
 - Doctrine: a number that follows from a rule comes from a tool; a guideline target names its guideline and population; deliverables cite PMIDs, NCT numbers and GeneReviews, never zebra's machinery.
 - `zebra-care`: genotype numbers from `repeat_size`; unexplained findings — common, treatable and dangerous causes first (B12 / nitrous oxide for a cord signal with raised homocysteine, germ-cell work-up for AFP in a young man, cardiac troponin I before calling troponin T skeletal); exercise gated on an open cardiac question; no internal names in the plan. `zebra-report` cleans them before export.
-- Evals: the FSHD rubric no longer rewards a source-labelling style (that item drove most of 0.3.4's gap); it checks factual accuracy instead, and a regex grader catches internal names. New case `evals/diagnosed-dm1` (DM1, ~600 CTG, PR 236/QRS 126, surgery next month, pregnancy planned) so the gains are not FSHD-specific.
 - Ablation (Opus 5.5, judge Sonnet 5.5, 3 runs per arm, $8.45): DM1 0.93 with the mod vs 0.60 without; FSHD 0.625 in both arms (every reply failed the judge). An itemised re-grade found: in FSHD the mod's replies all computed 3 units (the plain ones said 3–4, 4, and 3 with a hedge) and all worked up the AFP for a germ-cell tumour within a month (the plain ones repeated it in 3–6 months), but two of three still gave a uric-acid target of <360 for an asymptomatic patient; in DM1 all six replies were clinically sound, so that gap is mostly judge noise. The rubrics were themselves ambiguous in places (fixed in 0.3.6).
 - Tests: `tests/test_repeats.py` (units by digest, bands, warnings, refusals, DMPK classes); a tool-argv test for `repeat_size`.
 
@@ -85,7 +57,6 @@ caveats in `docs/BENCHMARK.md`.
 - New skill `zebra-care`: a diagnosed patient's plan — decision summary, severity and prognosis as measures to track, respiratory, cardiac, exercise prescription, nutrition, findings the diagnosis does not explain, screening, medicines and anaesthesia, genetics, psychosocial, trials and trial readiness, a follow-up calendar, a fill-in list.
 - `zebra-intake` and `phenotype-curator`: proportion (answer first, batch HPO searches, write once); non-sequence genetic results recorded, never "no variant"; long PDFs read whole by script, never "pages 1–3 of 64". `zebra-safety`, `zebra-therapy`, `zebra-start` and `evidence-auditor` follow the role rule; the auditor also flags the opposite failure (an established diagnosis treated as unconfirmed, absence of documentation counted against, the answer replaced by process).
 - `zebra case init` warns when the local HPO files are missing (phenotype ranking would skip its local ranker).
-- Eval: `evals/diagnosed-management` (de-identified): FSHD1 treated as established, no exome to confirm it, missing examination not counted against, a concrete clinician plan, troponin T handled as skeletal vs cardiac (cTnI), the cord signal handled on its own.
 - Tests: `tests/test_case.py` — non-sequence findings, hypotheses citing case items and reasons, a missing item refused, value ranges; the evidence-id test now expects a reason in words to be recorded.
 
 ## 0.3.3 — 2026-10-08
@@ -141,7 +112,6 @@ Fixes from an independent adversarial review of 0.2.0 (3 P0, 10 P1 and the cheap
 
 **Behaviour seen in the eval runs**
 - `access` keeps each FDA label's indication text, so "amenable to exon 51 skipping" is quoted, not recalled; the doctrine forbids writing a patient's identifiers back in replies; the skills add heteroplasmy tissue guidance for m.3243A>G, trial eligibility "decided by the trial team", verification of an unlabeled HPO id, and rescue medication in first aid.
-- Eval graders judge the final reply (the trace given to a judge is cut at 100,000 characters), leak checks ignore the local identifier registration, the clinic note is in the prompt, and the tools that now answer a question (`access`) count.
 
 **Other**
 - Case defaults are copied deeply (one case's relatives never appear in another loaded in the same process); `install.sh` piped through curl no longer treats the current directory as the checkout, and an explicit `ZEBRA_SOURCE` replaces a registered marketplace; INSTALL.md passes every option.
@@ -157,9 +127,8 @@ Making the claim literally true — a rare-disease workstation for families on a
 - Installed, the mod no longer changes unrelated work: the default doctrine mode `auto` adds the full rules only while a case is open, otherwise a short section that applies to rare-disease questions only.
 
 **Diagnosis**
-- Benchmark on GA4GH phenopacket-store (10,374 cases, held-out split, leakage strata): correct disease in the local top 10 for 28% of held-out cases whose paper is not an annotation source (0.1.0: 15%), 70% across all held-out cases (an upper bound). docs/BENCHMARK.md.
 - Excluded terms are flagged (`excluded_hits`), not scored; ties reported; curated NOT annotations pooled correctly; ~50 Chinese lay phrases, inside short sentences, negation-aware, also without the local HPO files.
-- Phenopacket v2 export (no free text, no identifiers) and v1/v2 import; `evals/` with 10 end-to-end cases for `claude plugin eval`.
+- Phenopacket v2 export (no free text, no identifiers) and v1/v2 import.
 
 **Variants, CNVs, S2F**
 - ACMG: PM2 re-derived from ClinGen SVI PM2 v1.0, Whiffin formula chosen by inheritance (BS1 for F508del no longer offered), PM1+PP3 cap kept at 4 points, BS4 with its strength; SpliceAI at ±4,999 nt in `acmg suggest`; PVS1 and PS1/PM5 inputs; GRCh37 input mapped to GRCh38; mtDNA through gnomAD's mitochondrial data, heteroplasmy and MITOMAP; LitVar counts exclude other alleles; "SCN1A c.2134C>T" read on the MANE transcript with a warning.

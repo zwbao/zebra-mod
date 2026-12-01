@@ -534,7 +534,7 @@ def test_local_method_flag_selects_the_scoring(fixture_hpo, capsys):
 
 
 def test_benchmark_choice_flags_excluded_terms_instead_of_scoring_them(fixture_hpo, capsys):
-    """docs/BENCHMARK.md: penalising excluded terms cost accuracy on the benchmark, also on held-out cases whose
+    """penalising excluded terms cost accuracy on the benchmark, also on held-out cases whose
     paper was not an annotation source. The default flags a candidate annotated with an excluded feature;
     --excluded-weight 1 restores 0.1.0."""
     base = ["--json", "phenotype", "rank", "--present", "HP:0001250", "--exclude", "HP:0001252", "--sources", "local"]

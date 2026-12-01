@@ -988,7 +988,7 @@ def _phenotype(case_dir: Optional[str], hpo_terms: Optional[Sequence[str]], warn
         warnings.append(f"phenotype fit not scored: {err}")
         return None
     try:
-        # the same scoring as `zebra phenotype rank` (excluded terms flagged, not scored: docs/BENCHMARK.md);
+        # the same scoring as `zebra phenotype rank` (excluded terms flagged, not scored);
         # with the 0.1.0 penalty the true gene reached the top 10 in 21 of 60 benchmark cases, with this one 48
         from zebra.commands.phenotype import LOCAL_PARAMS
 

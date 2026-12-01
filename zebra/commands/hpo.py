@@ -194,14 +194,14 @@ def register(sub: argparse._SubParsersAction) -> None:
     q.add_argument("--online", action="store_true")
     q.set_defaults(func=_term)
 
-    q = hs.add_parser("rank", help="rank diseases and genes for a phenotype profile (offline; docs/BENCHMARK.md)")
+    q = hs.add_parser("rank", help="rank diseases and genes for a phenotype profile (offline)")
     q.add_argument("hpo", nargs="*", help="present phenotypes HP:...")
     q.add_argument("--exclude", nargs="*", help="phenotypes known to be absent")
     q.add_argument("--from-case", action="store_true", help="use the phenotypes recorded in --case")
     q.add_argument("--top", type=int, default=20)
     q.add_argument("--db", default="OMIM,ORPHA", help="disease namespaces to rank (OMIM,ORPHA,DECIPHER)")
     q.add_argument("--method", choices=hpo_local.METHODS, default=None,
-                   help="resnik (default) or lr (likelihood-ratio with annotation frequencies); docs/BENCHMARK.md")
+                   help="resnik (default) or lr (likelihood-ratio with annotation frequencies)")
     q.add_argument("--excluded-weight", type=float, default=None,
                    help="weight of the excluded-term penalty (default 0: flagged, not scored; 1 = zebra 0.1.0)")
     q.set_defaults(func=_rank)

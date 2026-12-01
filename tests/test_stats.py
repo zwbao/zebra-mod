@@ -79,7 +79,7 @@ def test_denovo():
 
 
 # --------------------------------------------------------------------- regressions
-# One test per backlog id in docs/ROADMAP.md.
+# One test per backlog id.
 
 import zebra.commands.stats as CS
 from zebra.core import UsageError

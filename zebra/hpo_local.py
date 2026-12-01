@@ -15,7 +15,7 @@ Phenomizer does). Each excluded term the disease is annotated with (directly or
 below) costs its IC times the annotation frequency, SUMMED over distinct excluded
 terms.
 
-"lr" (added in 0.2, after the phenopacket-store benchmark, docs/BENCHMARK.md): a
+"lr" (added in 0.2, after the phenopacket-store benchmark): a
 likelihood-ratio score in the spirit of LIRICAL (Robinson et al., AJHG 2020) -- not
 LIRICAL itself: no genotype term, no onset or sex model, no pretest probabilities.
 For each present term q, log LR(q | D) = max over D's annotations t of
@@ -71,8 +71,8 @@ EXCLUDED_CLASS = "HP:0040285"  # frequency class "Excluded" (0%): curated absenc
 
 METHODS = ("resnik", "lr")
 DEFAULT_METHOD = "resnik"
-# LR parameters. Chosen on the development half of the phenopacket-store benchmark only
-# (tools/bench/tune.py); the held-out half is reported, never tuned on.
+# LR parameters. Chosen on the development half of the phenopacket-store benchmark only;
+# the held-out half is reported, never tuned on.
 LR_PARAMS: Dict[str, float] = {
     "f_unknown": 1.0,     # frequency of an annotation that states none
     "f_floor": 0.02,      # smallest frequency used inside ln f (a 0/1 pooled to 0 cannot be -inf)
@@ -1111,7 +1111,7 @@ def rank(idx: Index, present: Sequence[str], excluded: Sequence[str] = (), top: 
         w = resnik_params.get("excluded_weight", 1.0)
         excl_text = ("Excluded terms are not scored (weight 0): a candidate annotated with an excluded feature is "
                      "flagged in `excluded_hits` instead, because on the phenopacket-store benchmark penalising them "
-                     "cost accuracy at every number of excluded terms (docs/BENCHMARK.md). " if w == 0 else
+                     "cost accuracy at every number of excluded terms. " if w == 0 else
                      f"Excluded terms are penalised by {w:g} x the SUM of their IC x annotation frequency over distinct "
                      "terms (bounded by sum(IC of the excluded terms) / number of query terms). ")
         method_text = ("Resnik best-match average (query→disease), IC from HPO disease annotations. " + excl_text +

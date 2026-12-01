@@ -87,7 +87,7 @@ def test_spliceai_not_with_truncating():
 
 
 # --------------------------------------------------------------------- regressions
-# One test per backlog id in docs/ROADMAP.md.
+# One test per backlog id.
 
 
 def _codes(res):

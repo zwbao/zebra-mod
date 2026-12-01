@@ -4,7 +4,7 @@ Sources (each ranks on its own; scores are never added up across sources):
   local          offline Resnik best-match average over the HPO release (zebra.hpo_local).
                  Excluded terms are checked against the present ones and flagged on each
                  candidate annotated with them (`excluded_hits`), but not scored by default:
-                 on the GA4GH phenopacket-store benchmark (docs/BENCHMARK.md) penalising them
+                 on the GA4GH phenopacket-store benchmark penalising them
                  cost accuracy at every number of excluded terms, including on held-out cases
                  whose own paper was not a source of the HPO annotations (top-10 there 14.6%
                  -> 28.3%; all held-out 39.9% -> 69.6%, an upper bound inflated by that
@@ -33,8 +33,8 @@ from zebra.core import Outcome, UsageError, attempt
 
 SOURCES = ("local", "monarch", "pubcasefinder")
 # What `phenotype rank` and `hpo rank` use unless told otherwise: the configuration chosen on the
-# development half of the phenopacket-store benchmark and confirmed on the held-out half
-# (docs/BENCHMARK.md). hpo_local's own defaults stay at 0.1.0 (excluded weight 1), so library
+# development half of the phenopacket-store benchmark and confirmed on the held-out half.
+# hpo_local's own defaults stay at 0.1.0 (excluded weight 1), so library
 # callers such as zebra.vcf are unchanged; the benchmark choice lives here, in the commands.
 LOCAL_METHOD = "resnik"
 LOCAL_PARAMS: Dict[str, float] = {"excluded_weight": 0.0}
@@ -135,9 +135,9 @@ def run_local(idx: Any, present: Sequence[str], excluded: Sequence[str], top: in
     block = {"method": res["method"], "method_id": res.get("method_id"), "hpo_version": res["hpo_version"],
              "excluded_supported": True, "excluded_scored": scored,
              "excluded_handling": ("lower the score of candidates annotated with them" if scored else
-                                   "flagged per candidate in excluded_hits, not scored (docs/BENCHMARK.md)"),
+                                   "flagged per candidate in excluded_hits, not scored"),
              "ties_at_top": res["ties"],
-             "benchmark": "docs/BENCHMARK.md (GA4GH phenopacket-store, held-out half)",
+             "benchmark": "GA4GH phenopacket-store, held-out half",
              "diseases": diseases, "genes": genes, "notes": res["notes"],
              "contradictions": res.get("contradictions", []),
              "query_labels": {q["id"]: q["label"] for q in res["query"] + res["excluded"]}}
@@ -480,7 +480,7 @@ def _rank(args: argparse.Namespace) -> Outcome:
         if per.get("local") and not per["local"].get("excluded_scored"):
             notes.append("local: excluded phenotypes are checked and flagged on each candidate annotated with them "
                          "(excluded_hits) but do not lower its score — on the phenopacket-store benchmark that "
-                         "penalty cost accuracy (docs/BENCHMARK.md); --excluded-weight 1 restores it")
+                         "penalty cost accuracy; --excluded-weight 1 restores it")
     if not per:
         warnings.append("no source returned a ranking")
 
@@ -589,7 +589,7 @@ def register(sub: argparse._SubParsersAction) -> None:
     q.add_argument("--sources", default="local,monarch,pubcasefinder", help="comma list: local,monarch,pubcasefinder")
     q.add_argument("--top", type=int, default=15, help=f"results per source (max {MAX_TOP})")
     q.add_argument("--local-method", choices=hpo_local.METHODS, default=None,
-                   help=f"scoring of the local ranker (default {LOCAL_METHOD}; see docs/BENCHMARK.md)")
+                   help=f"scoring of the local ranker (default {LOCAL_METHOD})")
     q.add_argument("--excluded-weight", type=float, default=None,
                    help="weight of the local excluded-term penalty (default 0: flagged, not scored; 1 = zebra 0.1.0)")
     q.set_defaults(func=_rank)

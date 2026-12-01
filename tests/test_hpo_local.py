@@ -81,7 +81,7 @@ def test_search(idx):
 
 
 # --------------------------------------------------------------------- regressions
-# One test per backlog id in docs/ROADMAP.md.
+# One test per backlog id.
 
 
 # ---- F29: the excluded-term penalty was the max, not the sum; NOT annotations were dropped

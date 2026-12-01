@@ -101,15 +101,6 @@ zebra vcf triage trio.vcf.gz --proband P --mother M --father F --sex female --hp
 zebra stats maxaf --prevalence 0.0000625 --allelic 0.05 --penetrance 0.9
 ```
 
-## How well it works
-
-Measured, with the method and confidence intervals in [docs/BENCHMARK.md](docs/BENCHMARK.md):
-
-- **Against published diagnostic agents** (1,348 public cases with HPO terms as the only input; the datasets used by DeepRare, *Nature* 2026, and RDguru, *IEEE JBHI* 2024; model Opus 5.5, zebra-mod 0.3.6). Without any trained model or case repository, mean Recall@5 over the five DeepRare datasets is **78.4% vs 78.9%** for DeepRare, and zebra-mod is higher at Recall@3/5 on three of five (HMS 80.7% vs 70.9%, LIRICAL 79.2% vs 67.6% at Recall@5). Mean Recall@1 is 61.2% (DeepRare 65.6% with its default host, 67.9% with the best host per dataset); the gap lies in RAMEDIS and MyGene2, where simply copying the diagnosis of the most similar case in the same dataset already reaches 72–74%. Against DeepRare without case retrieval, zebra-mod is higher on every RareBench dataset. On a 40-case sample of RDguru's test set, Recall@1 is 50.0–57.5% depending on the matching rule (RDguru reports 41.6%). On 280 of these cases, removing the mod from the same Opus 5.5 lowers Recall@1 from **65.7% to 51.1%** (50 cases right only with the mod, 9 only without; P < 10⁻⁷), and with the mod even MiniMax-M3.1-Flash (57.9%) beats Opus 5.5 without it.
-- **Phenotype ranking** (GA4GH phenopacket-store, 10,374 published cases, split by disease). On held-out cases whose own paper was not used to build the HPO annotations — the fair test for a new patient — the correct disease is in the offline top 10 for **28%** and the causal gene for **40%**. A ranking is a list of hypotheses, which is why Claude's own differential stands beside it.
-- **With vs without the mod** (six held-out end-to-end cases written without access to the mod's instructions, 8 runs per arm, graded item by item against guideline ground truth). Pooled, the two arms are level (difference −0.02, 95% CI −0.16 to +0.12): the mod was better on an emergency buried in long records and on a VUS with segregation, worse on two cases. "Never worse" is not yet established, and the benchmark says so.
-- **19 end-to-end evals** in [`evals/`](evals/) run with `claude plugin eval`, from a Chinese parent's records to a somatic tumour report that must be read on oncology's terms, not as a rare disease.
-
 ## Privacy and safety
 
 - **Stays local:** case files, records and the evidence ledger are written only on your machine.
@@ -142,9 +133,7 @@ Optional sequence models (`/zebra doctor` checks them all):
 | | |
 |---|---|
 | [docs/FEATURES.md](docs/FEATURES.md) | Every capability, tool, skill and subagent |
-| [docs/BENCHMARK.md](docs/BENCHMARK.md) | Ranking benchmark and with/without-mod evaluations |
 | [docs/DATA-SOURCES.md](docs/DATA-SOURCES.md) | Each database and model, its terms and licence |
-| [docs/PRD.md](docs/PRD.md) · [docs/ROADMAP.md](docs/ROADMAP.md) | Design and what comes next |
 | [INSTALL.md](INSTALL.md) · [CHANGELOG.md](CHANGELOG.md) | Installation steps and release notes |
 
 ## Development
@@ -154,7 +143,6 @@ hooks/        the mod: tools, doctrine, privacy gate, case board, /zebra   (Type
 skills/       13 procedures, routed by zebra-start
 agents/       6 subagents (curators, scouts, evidence auditor)
 zebra/        the engine: sources, ACMG, statistics, VCF, S2F, reports    (Python, stdlib only)
-evals/        end-to-end cases for `claude plugin eval`
 tests/        pytest (offline; live network with ZEBRA_NETWORK_TESTS=1)
 ```
 
@@ -165,7 +153,7 @@ claude plugin validate .        # manifest, skills, agents
 claude --plugin-dir .           # run this checkout for one session
 ```
 
-Issues and pull requests are welcome. A change to the doctrine or a skill should come with a with/without-mod eval run (`claude plugin eval --ablation with-without`); held-out rubrics in `evals/heldout-*` are never edited to fit a result.
+Issues and pull requests are welcome.
 
 ## Data sources and licences
 
@@ -183,7 +171,6 @@ zebra-mod queries public resources live and records where each answer came from;
 }
 ```
 
-A preprint describing the system and its evaluation against DeepRare and RDguru has been submitted to medRxiv (*zebra-mod: turning a general-purpose coding agent into a rare-disease research workstation*); the citation will be added here when it is posted.
 
 ## Acknowledgements
 

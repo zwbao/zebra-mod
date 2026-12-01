@@ -18,4 +18,3 @@ docs/superpowers/
 !tests/fixtures/**/*.vcf
 !tests/fixtures/**/*.vcf.gz
 # eval run outputs (traces, reports) stay local
-evals/results/

@@ -401,7 +401,7 @@ def test_a_short_window_at_a_contig_edge_is_warned_about(monkeypatch):
 
 
 # --------------------------------------------------------------------- regressions
-# One test per backlog id in docs/ROADMAP.md.
+# One test per backlog id.
 
 
 # ---- F30: one editing window for both chemistries, and no chemistry caveats
